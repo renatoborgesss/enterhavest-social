@@ -19,6 +19,45 @@ def api(method, path, **params):
         sys.exit(f"Erro da API ({e.code}) em {path}: {e.read().decode()}")
 
 
+def api_fb(method, path, token, **params):
+    """Chamada não fatal (Facebook): devolve dict ou None e só avisa no log."""
+    params["access_token"] = token
+    data = urllib.parse.urlencode(params).encode()
+    url = f"{GRAPH}/{path}" + ("" if method == "POST" else "?" + data.decode())
+    req = urllib.request.Request(url, data=data if method == "POST" else None, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        print(f"Aviso Facebook ({e.code}) em {path}: {e.read().decode()}")
+        return None
+
+
+def publicar_facebook(urls, legenda):
+    """Publica o mesmo post na Página ligada ao Instagram. Falha aqui não impede o Instagram."""
+    if os.getenv("FB_PUBLICAR", "1") != "1":
+        return None
+    contas = api_fb("GET", "me/accounts", os.environ["IG_TOKEN"], fields="id,name,access_token,instagram_business_account")
+    pagina = next((c for c in (contas or {}).get("data", [])
+                   if c.get("instagram_business_account", {}).get("id") == os.environ["IG_USER_ID"]), None)
+    if not pagina:
+        print("Aviso Facebook: Página ligada ao Instagram não encontrada (confira a permissão pages_manage_posts).")
+        return None
+    pid, tok = pagina["id"], pagina["access_token"]
+    if len(urls) == 1:
+        r = api_fb("POST", f"{pid}/photos", tok, url=urls[0], message=legenda)
+        return r and (r.get("post_id") or r.get("id"))
+    fotos = []
+    for u in urls:
+        r = api_fb("POST", f"{pid}/photos", tok, url=u, published="false")
+        if not r:
+            return None
+        fotos.append(r["id"])
+    extra = {f"attached_media[{i}]": json.dumps({"media_fbid": f}) for i, f in enumerate(fotos)}
+    r = api_fb("POST", f"{pid}/feed", tok, message=legenda, **extra)
+    return r and r.get("id")
+
+
 def aguardar(container_id):
     for _ in range(36):
         status = api("GET", container_id, fields="status_code").get("status_code")
@@ -81,6 +120,12 @@ def main():
     if a.teste:
         ruins = [u for u in urls if not url_ok(u)]
         print("Imagens acessíveis." if not ruins else "Imagens sem acesso público:\n" + "\n".join(ruins))
+        perms = api_fb("GET", "me/permissions", os.environ["IG_TOKEN"]) or {}
+        ok = {x["permission"] for x in perms.get("data", []) if x.get("status") == "granted"}
+        print("Facebook: permissão pages_manage_posts " + ("OK" if "pages_manage_posts" in ok else "FALTANDO"))
+        contas = api_fb("GET", "me/accounts", os.environ["IG_TOKEN"], fields="name,instagram_business_account") or {}
+        pag = [c["name"] for c in contas.get("data", []) if c.get("instagram_business_account", {}).get("id") == os.environ["IG_USER_ID"]]
+        print("Facebook: Página " + (pag[0] if pag else "NÃO encontrada"))
         print("\nLegenda:\n" + post["caption"])
         sys.exit(1 if ruins else 0)
 
@@ -97,8 +142,11 @@ def main():
     aguardar(container)
     media = api("POST", f"{ig}/media_publish", creation_id=container)["id"]
 
+    fb = publicar_facebook(urls, post["caption"])
+    print(f"Facebook: {fb}" if fb else "Facebook: não publicado")
+
     log.parent.mkdir(exist_ok=True)
-    log.write_text(json.dumps({"slug": post["slug"], "media_id": media,
+    log.write_text(json.dumps({"slug": post["slug"], "media_id": media, "facebook_post_id": fb,
                                "publicado_em": datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat()}, indent=2))
     print(f"Publicado: media_id {media}")
 
