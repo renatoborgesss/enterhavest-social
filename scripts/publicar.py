@@ -38,11 +38,15 @@ def url_ok(url):
         return False
 
 
-def feito(data, hora):
-    if (ROOT / f"publicados/{data}_{hora.replace(':', '')}.json").exists():
-        return True
-    legado = ROOT / f"publicados/{data}.json"  # formato antigo: 1 post/dia (18h)
-    return hora == "18:00" and legado.exists()
+def ja_publicados():
+    """Slugs já publicados (lê todos os registros em publicados/)."""
+    slugs = set()
+    for f in (ROOT / "publicados").glob("*.json"):
+        try:
+            slugs.add(json.loads(f.read_text())["slug"])
+        except Exception:
+            pass
+    return slugs
 
 
 def main():
@@ -58,7 +62,8 @@ def main():
     do_dia = sorted((p for p in cal if p["date"] == hoje), key=lambda p: p.get("time", "18:00"))
     if a.horario:
         do_dia = [p for p in do_dia if p.get("time", "18:00") == a.horario]
-    pendentes = [p for p in do_dia if a.teste or not feito(hoje, p.get("time", "18:00"))]
+    feitos = ja_publicados()
+    pendentes = [p for p in do_dia if a.teste or p["slug"] not in feitos]
     if not a.data and not a.horario:  # execução agendada: só o que já chegou a hora (margem de 45 min)
         limite = (agora + timedelta(minutes=45)).strftime("%H:%M")
         pendentes = [p for p in pendentes if p.get("time", "18:00") <= limite]
