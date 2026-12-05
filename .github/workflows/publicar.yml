@@ -2,6 +2,7 @@ name: Publicar no Instagram
 
 on:
   schedule:
+    - cron: "0 12 * * *"   # 9h em Brasília (UTC-3)
     - cron: "0 15 * * *"   # 12h em Brasília (UTC-3)
     - cron: "0 21 * * *"   # 18h em Brasília (UTC-3)
   workflow_dispatch:
