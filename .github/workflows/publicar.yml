@@ -1,0 +1,48 @@
+name: Publicar no Instagram
+
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 18h em Brasília (UTC-3)
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "Data do post (AAAA-MM-DD). Vazio = hoje"
+        required: false
+      teste:
+        description: "Só conferir, sem publicar"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: publicar-instagram
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publicar post do dia
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          PUBLIC_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/posts
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.data }}" ]; then ARGS="$ARGS --data ${{ inputs.data }}"; fi
+          if [ "${{ inputs.teste }}" = "true" ]; then ARGS="$ARGS --teste"; fi
+          python scripts/publicar.py $ARGS
+
+      - name: Registrar publicação
+        if: ${{ inputs.teste != true }}
+        run: |
+          git config user.name "enterharvest-bot"
+          git config user.email "bot@enterharvest.com.br"
+          git add publicados
+          git diff --cached --quiet || (git commit -m "Registro de publicação" && git push)
