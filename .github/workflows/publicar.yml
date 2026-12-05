@@ -2,11 +2,15 @@ name: Publicar no Instagram
 
 on:
   schedule:
+    - cron: "0 15 * * *"   # 12h em Brasília (UTC-3)
     - cron: "0 21 * * *"   # 18h em Brasília (UTC-3)
   workflow_dispatch:
     inputs:
       data:
         description: "Data do post (AAAA-MM-DD). Vazio = hoje"
+        required: false
+      horario:
+        description: "Horário (HH:MM). Vazio = próximo pendente"
         required: false
       teste:
         description: "Só conferir, sem publicar"
@@ -36,6 +40,7 @@ jobs:
         run: |
           ARGS=""
           if [ -n "${{ inputs.data }}" ]; then ARGS="$ARGS --data ${{ inputs.data }}"; fi
+          if [ -n "${{ inputs.horario }}" ]; then ARGS="$ARGS --horario ${{ inputs.horario }}"; fi
           if [ "${{ inputs.teste }}" = "true" ]; then ARGS="$ARGS --teste"; fi
           python scripts/publicar.py $ARGS
 
