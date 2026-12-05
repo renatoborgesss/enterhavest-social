@@ -1,6 +1,6 @@
-"""Publica no Instagram o post do dia listado em posts/calendario.json (API oficial da Meta)."""
+"""Publica no Instagram os posts de posts/calendario.json (API oficial da Meta). Vários horários por dia."""
 import argparse, json, os, pathlib, sys, time, urllib.parse, urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -38,26 +38,40 @@ def url_ok(url):
         return False
 
 
+def feito(data, hora):
+    if (ROOT / f"publicados/{data}_{hora.replace(':', '')}.json").exists():
+        return True
+    legado = ROOT / f"publicados/{data}.json"  # formato antigo: 1 post/dia (18h)
+    return hora == "18:00" and legado.exists()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", help="AAAA-MM-DD (padrão: hoje em Brasília)")
+    ap.add_argument("--horario", help="HH:MM (padrão: próximo pendente)")
     ap.add_argument("--teste", action="store_true", help="só confere, não publica")
     a = ap.parse_args()
 
-    hoje = a.data or datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
+    agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
+    hoje = a.data or agora.date().isoformat()
     cal = json.loads((ROOT / "posts/calendario.json").read_text())
-    post = next((p for p in cal if p["date"] == hoje), None)
-    if not post:
-        print(f"Nenhum post agendado para {hoje}.")
+    do_dia = sorted((p for p in cal if p["date"] == hoje), key=lambda p: p.get("time", "18:00"))
+    if a.horario:
+        do_dia = [p for p in do_dia if p.get("time", "18:00") == a.horario]
+    pendentes = [p for p in do_dia if a.teste or not feito(hoje, p.get("time", "18:00"))]
+    if not a.data and not a.horario:  # execução agendada: só o que já chegou a hora (margem de 45 min)
+        limite = (agora + timedelta(minutes=45)).strftime("%H:%M")
+        pendentes = [p for p in pendentes if p.get("time", "18:00") <= limite]
+    if not pendentes:
+        print(f"Nada pendente para {hoje}.")
         return
-    log = ROOT / f"publicados/{hoje}.json"
-    if log.exists() and not a.teste:
-        print(f"{hoje} já foi publicado ({log.name}).")
-        return
+    post = pendentes[0]
+    hora = post.get("time", "18:00")
+    log = ROOT / f"publicados/{hoje}_{hora.replace(':', '')}.json"
 
     base = os.environ["PUBLIC_BASE_URL"].rstrip("/")
     urls = [f"{base}/{img}" for img in post["images"]]
-    print(f"Post de {hoje}: {post['slug']} ({len(urls)} imagem(ns))")
+    print(f"Post de {hoje} {hora}: {post['slug']} ({len(urls)} imagem(ns))")
 
     if a.teste:
         ruins = [u for u in urls if not url_ok(u)]
