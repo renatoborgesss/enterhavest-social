@@ -7,7 +7,7 @@ for f in sorted(glob.glob('' + str(pathlib.Path(__file__).resolve().parent.paren
     im=Image.open(f);im.thumbnail((300,375));b=io.BytesIO();im.save(b,'JPEG',quality=80);thumbs.append(base64.b64encode(b.getvalue()).decode())
 S=[("poster-1",poster("colheitadeira-dourada","5 *pilares* que todo RTV precisa dominar","Arraste para o lado →","Carreira no agro")),
    ("poster-2",poster("trator-por-do-sol","vender no agro é _pouco._ é preciso *entender* o campo.",tag="Enter Harvest",tam=104)),
-   ("grade-1",grade(1,"chega sem *preparo*","Visita sem saber nada da fazenda vira conversa perdida.","produtor-chapeu")),
+   ("grade-1",grade(1,"chega sem *preparo*","Visita sem saber nada da fazenda vira conversa perdida.","homem-drone")),
    ("grade-2",grade(2,"fala _demais_","Quem apresenta tudo não escuta o que o produtor precisa.","dois-produtores-silo",fundo="amarelo")),
    ("cinema-1",cinema("pulverizadores-aereo","Do campo à contratação:","talento comercial","A Enter Harvest seleciona, forma e conecta profissionais às empresas do agro.",["Seleção","Formação","Avaliação","Conexão"])),
    ("perfil-1",perfil(thumbs))]

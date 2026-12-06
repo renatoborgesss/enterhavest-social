@@ -40,3 +40,8 @@ O ideal são fotos próprias, de clientes ou de parceiros (com autorização). P
 - Revenda agrícola (balcão, estoque)
 - Feira do agro (estande)
 - Vista aérea da fazenda
+
+## Regras
+- Evitar pessoas idosas. Preferir profissionais jovens e adultos, de 20 a 45 anos, no campo ou em reunião.
+- Preferir paisagens e máquinas com cara de Brasil (soja, milho, cerrado, Nelore).
+- Evitar marcas de máquinas aparentes em posts para empresas parceiras.
