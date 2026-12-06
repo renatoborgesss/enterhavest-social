@@ -1,0 +1,36 @@
+name: Notion
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: "criar (1ª vez) ou sincronizar"
+        required: true
+        default: sincronizar
+      pagina:
+        description: "Link ou ID da página do Notion (só para criar)"
+        required: false
+permissions:
+  contents: write
+concurrency: publicar-instagram
+jobs:
+  notion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_PAGE_ID: ${{ inputs.pagina }}
+          PUBLIC_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/posts
+        run: |
+          python scripts/notion.py ${{ inputs.acao }}
+          if [ "${{ inputs.acao }}" = "criar" ]; then python scripts/notion.py sincronizar; fi
+      - name: Salvar configuração
+        run: |
+          git config user.name "enterharvest-bot"
+          git config user.email "enterharvest-bot@users.noreply.github.com"
+          git add notion.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Configuração do Notion" && git push)

@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import notion  # noqa: E402
 GRAPH = f"https://graph.facebook.com/{os.getenv('GRAPH_VERSION', 'v21.0')}"
 
 
@@ -97,7 +99,12 @@ def main():
 
     agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
     hoje = a.data or agora.date().isoformat()
-    cal = json.loads((ROOT / "posts/calendario.json").read_text())
+    if notion.ativo():
+        cal = notion.calendario()
+        print(f"Fonte: Notion ({len(cal)} posts aprovados)")
+    else:
+        cal = json.loads((ROOT / "posts/calendario.json").read_text())
+        print("Fonte: posts/calendario.json")
     do_dia = sorted((p for p in cal if p["date"] == hoje), key=lambda p: p.get("time", "18:00"))
     if a.horario:
         do_dia = [p for p in do_dia if p.get("time", "18:00") == a.horario]
@@ -144,6 +151,9 @@ def main():
 
     fb = publicar_facebook(urls, post["caption"])
     print(f"Facebook: {fb}" if fb else "Facebook: não publicado")
+
+    if post.get("notion_id"):
+        notion.marcar_publicado(post["notion_id"], media, fb)
 
     log.parent.mkdir(exist_ok=True)
     log.write_text(json.dumps({"slug": post["slug"], "media_id": media, "facebook_post_id": fb,
