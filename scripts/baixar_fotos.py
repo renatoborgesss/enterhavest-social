@@ -14,11 +14,17 @@ PASTA = pathlib.Path(__file__).resolve().parent.parent / "assets/fotos"
 def get(url, cab=CAB):
     return urllib.request.urlopen(urllib.request.Request(url, headers=cab), timeout=120).read()
 
+LIMITE = 24  # chave "Demo" do Unsplash: 50 chamadas/hora, 2 por foto
+feitas = 0
 creditos = {}
 for nome, info in json.loads((PASTA / "fontes.json").read_text()).items():
     destino = PASTA / f"{nome}.jpg"
     if destino.exists():
         continue
+    if feitas >= LIMITE:
+        print("Limite da hora atingido. Rode de novo em 1 hora para baixar o resto.")
+        break
+    feitas += 1
     try:
         foto = json.loads(get(f"{API}/photos/{info['unsplash_id']}"))
         get(foto["links"]["download_location"])  # registro de download exigido pelas regras da API
