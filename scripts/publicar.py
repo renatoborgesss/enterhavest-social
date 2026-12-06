@@ -144,8 +144,8 @@ def main():
         do_dia = [p for p in do_dia if p.get("time", "18:00") == a.horario]
     feitos = ja_publicados()
     pendentes = [p for p in do_dia if a.teste or p["slug"] not in feitos]
-    if not a.data and not a.horario:  # execução agendada: só o que já chegou a hora (margem de 45 min)
-        limite = (agora + timedelta(minutes=45)).strftime("%H:%M")
+    if not a.data and not a.horario:  # execução agendada: só o que já chegou a hora (roda a cada 15 min)
+        limite = (agora + timedelta(minutes=3)).strftime("%H:%M")
         pendentes = [p for p in pendentes if p.get("time", "18:00") <= limite]
     if not pendentes:
         print(f"Nada pendente para {hoje}.")

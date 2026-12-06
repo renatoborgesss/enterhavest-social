@@ -60,8 +60,8 @@ Todo post do feed também sai nos **stories** do Instagram e da Página do Faceb
 - `.github/workflows/publicar.yml`: os 3 horários diários e o botão de execução manual
 
 ## Como funciona
-1. O GitHub dispara nos horários do cron: 12h, 15h e 21h UTC.
-2. O script pega o primeiro post de hoje ainda não publicado cujo horário já chegou (com margem de 45 min).
+1. O GitHub roda o robô a cada 15 minutos.
+2. O script pega o primeiro post de hoje, ainda não publicado, cujo horário já chegou.
 3. Ele cria o container na API da Meta, espera o processamento e publica.
 4. O registro vai para `publicados/` e é salvo no repositório.
 
