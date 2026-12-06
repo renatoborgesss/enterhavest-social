@@ -174,5 +174,19 @@ def marcar_publicado(page_id, ig, fb):
         "Facebook ID": {"rich_text": txt(str(fb or ""))}}})
 
 
+def capas():
+    """Atualiza a capa de todos os posts (o Notion guarda a imagem antiga em cache pelo endereço)."""
+    import time as _t
+    base = os.environ["PUBLIC_BASE_URL"].rstrip("/")
+    v = int(_t.time())
+    n = 0
+    for p in paginas():
+        imgs = [i.strip() for i in ler_txt(p["properties"]["Imagens"]).split(",") if i.strip()]
+        if imgs:
+            req("PATCH", f"pages/{p['id']}", {"cover": {"type": "external", "external": {"url": f"{base}/{imgs[0]}?v={v}"}}})
+            n += 1
+    print(f"{n} capa(s) atualizadas.")
+
+
 if __name__ == "__main__":
-    {"criar": criar, "sincronizar": sincronizar}[sys.argv[1]]()
+    {"criar": criar, "sincronizar": sincronizar, "capas": capas}[sys.argv[1]]()
