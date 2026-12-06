@@ -188,5 +188,38 @@ def capas():
     print(f"{n} capa(s) atualizadas.")
 
 
+def reconciliar():
+    """Deixa o Notion igual ao calendario.json: atualiza data, legenda, hashtags e capa dos posts que ficaram,
+    manda para a lixeira (recuperável por 30 dias) os que saíram do calendário e não foram publicados,
+    e cria os novos."""
+    import time as _t
+    base = os.environ["PUBLIC_BASE_URL"].rstrip("/")
+    v = int(_t.time())
+    cal = {p["slug"]: p for p in json.loads((ROOT / "posts/calendario.json").read_text())}
+    vistos, arq, atu = set(), 0, 0
+    for pg in paginas():
+        slug = ler_txt(pg["properties"]["Slug"])
+        status = (pg["properties"]["Status"].get("select") or {}).get("name")
+        if slug not in cal:
+            if status != "Publicado":
+                req("PATCH", f"pages/{pg['id']}", {"archived": True}); arq += 1
+            continue
+        vistos.add(slug)
+        if status == "Publicado":
+            continue
+        post = cal[slug]; leg, tags = separar(post["caption"])
+        props = {"Data": {"date": {"start": f"{post['date']}T{post.get('time', '18:00')}:00{TZ}"}},
+                 "Legenda": {"rich_text": txt(leg)}, "Hashtags": {"rich_text": txt(tags)},
+                 "Post": {"title": txt(titulo(post))}, "Imagens": {"rich_text": txt(", ".join(post["images"]))},
+                 "Slides": {"number": len(post["images"])}, "Formato": {"select": {"name": formato(post)}}}
+        if post.get("pilar"):
+            props["Tema"] = {"select": {"name": post["pilar"]}}
+        req("PATCH", f"pages/{pg['id']}", {"properties": props,
+             "cover": {"type": "external", "external": {"url": f"{base}/{post['images'][0]}?v={v}"}}})
+        atu += 1
+    print(f"{atu} atualizado(s), {arq} na lixeira.")
+    sincronizar()
+
+
 if __name__ == "__main__":
-    {"criar": criar, "sincronizar": sincronizar, "capas": capas}[sys.argv[1]]()
+    {"criar": criar, "sincronizar": sincronizar, "capas": capas, "reconciliar": reconciliar}[sys.argv[1]]()

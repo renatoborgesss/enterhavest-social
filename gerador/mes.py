@@ -8,9 +8,9 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 
 ETAG = {"neg": "Negociação<br>no agro", "soft": "Soft skills<br>no agro", "prosp": "Prospecção<br>no agro", "carr": "Carreira<br>no agro",
-        "emp": "Para<br>empresas", "eh": "Enter<br>Harvest", "hum": "Humor<br>no campo"}
-GTAG = {"neg": "Negociação", "soft": "Soft skills", "prosp": "Prospecção", "carr": "Carreira", "emp": "Para empresas", "eh": "Enter Harvest"}
-NOME = {"neg": "Negociação", "soft": "Soft skills", "prosp": "Prospecção", "carr": "Carreira", "emp": "Para empresas", "eh": "Enter Harvest"}
+        "emp": "Para<br>empresas", "eh": "Enter<br>Harvest", "hum": "Humor<br>no campo", "op": "Opinião", "dados": "Dados<br>do agro"}
+GTAG = {"neg": "Negociação", "soft": "Soft skills", "prosp": "Prospecção", "carr": "Carreira", "emp": "Para empresas", "eh": "Enter Harvest", "op": "Opinião", "dados": "Dados", "hum": "Humor"}
+NOME = {"neg": "Negociação", "soft": "Soft skills", "prosp": "Prospecção", "carr": "Carreira", "emp": "Para empresas", "eh": "Enter Harvest", "op": "Opinião", "dados": "Dados"}
 
 def mk(t):
     t = re.sub(r"\*(.+?)\*", r"<span class=a>\1</span>", t)

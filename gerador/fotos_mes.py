@@ -27,6 +27,7 @@ POOL = {
     "Para empresas": ["silos-caminhoes", "maquina-preta", "colheitadeira-poeira", "silos-ceu", "trator-pulverizando-aereo", "silos-milho"],
     "Enter Harvest": ["campo-aereo-por-do-sol", "soja-lavoura", "pulverizadores-aereo", "trator-por-do-sol"],
     "Humor": ["gado-camera", "picape-poeira", "gado-campo", "trator-campo", "gado-pasto", "picape-terra"],
+    "Opinião": ["aperto-maos", "homem-celular-campo", "dois-homens-campo", "celular-curral", "homem-maquinas", "picape-terra", "aperto-maos-2"],
     "Dados": ["planta-solo", "soja-neblina", "colheitadeiras-duas", "silos-milho"],
 }
 DISP = {p.stem for p in (ROOT / "assets/fotos").glob("*.jpg")}
@@ -155,6 +156,16 @@ def posts_mes():
         out[f"m-{slug}"] = ({"ed": "ed", "glow": "glow", "info": "info"}[k], slides)
     return out
 
+def posts_v2():
+    import mes, conteudo_v2
+    mes.editorial, mes.glow, mes.info = editorial, glow, info
+    out = {}
+    for pil, slug, kind, data, cap in conteudo_v2.POSTS:
+        Ctx.tema = mes.NOME.get(pil, "Humor"); Ctx.estilo = MAPA.get(f"m2-{slug}", "bilhete")
+        k, slides = mes.build(pil, kind, data)
+        out[f"m2-{slug}"] = (k, slides)
+    return out
+
 if __name__ == "__main__":
     cal = json.loads((ROOT / "posts/calendario.json").read_text())
     publicados = {json.loads(f.read_text())["slug"] for f in (ROOT / "publicados").glob("*.json")}
@@ -163,7 +174,7 @@ if __name__ == "__main__":
     for i, p in enumerate(pend):
         MAPA[p["slug"]] = CRZ.ESTILOS[i % len(CRZ.ESTILOS)]
     (HERE / "rodizio.json").write_text(json.dumps(MAPA, ensure_ascii=False, indent=1))
-    todos = {**posts_semana1(), **posts_semana1b(), **posts_mes()}
+    todos = {**posts_semana1(), **posts_semana1b(), **posts_mes(), **posts_v2()}
     dest = HERE / "refeitos"; dest.mkdir(exist_ok=True)
     for f in dest.glob("*"): f.unlink()
     css = BASE + EF.CSS + CRZ.CSS + R4 + week1.INFO_X + ".j{min-height:250px}.j .bs{font-size:28px}" + CSS_X

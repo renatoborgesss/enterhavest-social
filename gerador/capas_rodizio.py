@@ -83,7 +83,7 @@ def fita(ft, titulo, sub, tag, data=None):
                 f'<div class="tape" style="right:150px;top:30px;transform:rotate(-10deg)"></div>'
                 f'<div style="position:absolute;left:50px;right:50px;top:270px;bottom:50px;background:{CR};border-radius:10px;box-shadow:0 16px 30px rgba(0,0,0,.18)">'
                 f'<div class="box" style="inset:30px 30px">{inf(*data, False)}</div></div>'
-                f'<div class="tg" style="position:absolute;top:70px;left:60px;color:{K}">{tag}</div>'
+                f'<div class="tg" style="position:absolute;top:70px;left:60px;color:{K}">{tag or ""}</div>'
                 f'<img src="data:image/png;base64,{LC}" style="position:absolute;top:120px;left:60px;height:46px"></div>')
     return (f'<div class="s fit3" style="background:{Y}">'
             f'<div class="tg" style="position:absolute;top:64px;left:70px;color:{VE}">{tag}</div>'
