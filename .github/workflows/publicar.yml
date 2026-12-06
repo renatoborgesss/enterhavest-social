@@ -13,6 +13,9 @@ on:
       horario:
         description: "Horário (HH:MM). Vazio = próximo pendente"
         required: false
+      story:
+        description: "Publicar só o story deste slug (opcional)"
+        required: false
       teste:
         description: "Só conferir, sem publicar"
         type: boolean
@@ -42,6 +45,7 @@ jobs:
         run: |
           ARGS=""
           if [ -n "${{ inputs.data }}" ]; then ARGS="$ARGS --data ${{ inputs.data }}"; fi
+          if [ -n "${{ inputs.story }}" ]; then ARGS="--story ${{ inputs.story }}"; fi
           if [ -n "${{ inputs.horario }}" ]; then ARGS="$ARGS --horario ${{ inputs.horario }}"; fi
           if [ "${{ inputs.teste }}" = "true" ]; then ARGS="$ARGS --teste"; fi
           python scripts/publicar.py $ARGS

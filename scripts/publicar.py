@@ -123,7 +123,13 @@ def main():
     ap.add_argument("--data", help="AAAA-MM-DD (padrão: hoje em Brasília)")
     ap.add_argument("--horario", help="HH:MM (padrão: próximo pendente)")
     ap.add_argument("--teste", action="store_true", help="só confere, não publica")
+    ap.add_argument("--story", help="publica só o story deste slug (sem post no feed)")
     a = ap.parse_args()
+    if a.story:
+        base = os.environ["PUBLIC_BASE_URL"].rstrip("/")
+        print(f"Story avulso: {a.story}")
+        ig, fb = publicar_stories(f"{base}/story_{a.story}.jpg")
+        sys.exit(0 if ig else 1)
 
     agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
     hoje = a.data or agora.date().isoformat()
