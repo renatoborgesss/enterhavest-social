@@ -13,6 +13,8 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow
       - run: python scripts/baixar_fotos.py
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       - name: Salvar fotos
         run: |
           git config user.name "enterharvest-bot"
