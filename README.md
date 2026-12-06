@@ -46,6 +46,19 @@ Grade diária: **9h** educativo · **12h** opinião · **18h** Enter Harvest, da
 - **Slides internos:** numerados, em verde escuro e amarelo, com destaques e círculos. O último slide fecha com uma foto. Código: `gerador/fotos_mes.py`.
 - **Guardados como modelo:** Editorial, Verde com brilho, Infográfico em blocos (`week1.py`), Pôster, Grade numerada e Perfil no celular (`estilos_foto.py`).
 
+## Acionamento (cron-job.org)
+O agendamento do próprio GitHub falha no horário cheio. Por isso o robô é acionado por fora, pelo **cron-job.org** (grátis):
+- **Horários:** 9h01, 9h16, 12h01, 12h16, 18h01 e 18h16 (America/Sao_Paulo). A chamada das :16 é só reserva; um post nunca sai duas vezes.
+- **Chamada:** `POST https://api.github.com/repos/<dono>/<repo>/actions/workflows/publicar.yml/dispatches`
+- **Cabeçalhos:**
+  - `Authorization: Bearer <token>`
+  - `Accept: application/vnd.github+json`
+  - `X-GitHub-Api-Version: 2022-11-28`
+  - `Content-Type: application/json`
+- **Corpo:** `{"ref":"main","inputs":{"teste":"false"}}`
+- **Token:** do tipo fine-grained, só neste repositório, com a permissão **Actions: Read and write**.
+- O agendamento a cada 15 min do GitHub continua ligado como reserva.
+
 ## Stories
 Todo post do feed também sai nos **stories** do Instagram e da Página do Facebook, logo depois do feed.
 - Formato 1080×1920: a capa do post no centro, fundo com a própria capa desfocada, o aviso "Novo post no feed" e o @ embaixo, dentro da área segura.
