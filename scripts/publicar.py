@@ -60,6 +60,34 @@ def publicar_facebook(urls, legenda):
     return r and r.get("id")
 
 
+def publicar_stories(story_url):
+    """Publica a versão story (1080x1920) no Instagram e na Página do Facebook. Falha aqui não afeta o feed."""
+    if os.getenv("STORIES_PUBLICAR", "1") != "1" or not url_ok(story_url):
+        print("Story: imagem não encontrada, pulando." if os.getenv("STORIES_PUBLICAR", "1") == "1" else "Story: desligado.")
+        return None, None
+    ig = os.environ["IG_USER_ID"]; tok = os.environ["IG_TOKEN"]
+    ig_id = None
+    r = api_fb("POST", f"{ig}/media", tok, image_url=story_url, media_type="STORIES")
+    if r:
+        for _ in range(36):
+            st = api_fb("GET", r["id"], tok, fields="status_code") or {}
+            if st.get("status_code") == "FINISHED":
+                break
+            time.sleep(5)
+        pub = api_fb("POST", f"{ig}/media_publish", tok, creation_id=r["id"])
+        ig_id = pub and pub.get("id")
+    fb_id = None
+    contas = api_fb("GET", "me/accounts", tok, fields="id,access_token,instagram_business_account")
+    pag = next((c for c in (contas or {}).get("data", []) if c.get("instagram_business_account", {}).get("id") == ig), None)
+    if pag:
+        foto = api_fb("POST", f"{pag['id']}/photos", pag["access_token"], url=story_url, published="false")
+        if foto:
+            st = api_fb("POST", f"{pag['id']}/photo_stories", pag["access_token"], photo_id=foto["id"])
+            fb_id = st and (st.get("post_id") or st.get("id"))
+    print(f"Story Instagram: {ig_id or 'não publicado'} · Story Facebook: {fb_id or 'não publicado'}")
+    return ig_id, fb_id
+
+
 def aguardar(container_id):
     for _ in range(36):
         status = api("GET", container_id, fields="status_code").get("status_code")
@@ -133,6 +161,8 @@ def main():
         contas = api_fb("GET", "me/accounts", os.environ["IG_TOKEN"], fields="name,instagram_business_account") or {}
         pag = [c["name"] for c in contas.get("data", []) if c.get("instagram_business_account", {}).get("id") == os.environ["IG_USER_ID"]]
         print("Facebook: Página " + (pag[0] if pag else "NÃO encontrada"))
+        su = f"{base}/story_{post['slug']}.jpg"
+        print("Story: " + ("imagem acessível" if url_ok(su) else "imagem NÃO encontrada"))
         print("\nLegenda:\n" + post["caption"])
         sys.exit(1 if ruins else 0)
 
@@ -152,11 +182,13 @@ def main():
     fb = publicar_facebook(urls, post["caption"])
     print(f"Facebook: {fb}" if fb else "Facebook: não publicado")
 
+    story_ig, story_fb = publicar_stories(f"{base}/story_{post['slug']}.jpg")
+
     if post.get("notion_id"):
         notion.marcar_publicado(post["notion_id"], media, fb)
 
     log.parent.mkdir(exist_ok=True)
-    log.write_text(json.dumps({"slug": post["slug"], "media_id": media, "facebook_post_id": fb,
+    log.write_text(json.dumps({"slug": post["slug"], "media_id": media, "facebook_post_id": fb, "story_instagram": story_ig, "story_facebook": story_fb,
                                "publicado_em": datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat()}, indent=2))
     print(f"Publicado: media_id {media}")
 

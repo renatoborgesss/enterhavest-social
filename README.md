@@ -46,6 +46,12 @@ Grade diária: **9h** educativo · **12h** opinião · **18h** Enter Harvest, da
 - **Slides internos:** numerados, em verde escuro e amarelo, com destaques e círculos. O último slide fecha com uma foto. Código: `gerador/fotos_mes.py`.
 - **Guardados como modelo:** Editorial, Verde com brilho, Infográfico em blocos (`week1.py`), Pôster, Grade numerada e Perfil no celular (`estilos_foto.py`).
 
+## Stories
+Todo post do feed também sai nos **stories** do Instagram e da Página do Facebook, logo depois do feed.
+- Formato 1080×1920: a capa do post no centro, fundo com a própria capa desfocada, o aviso "Novo post no feed" e o @ embaixo, dentro da área segura.
+- Imagens: `posts/story_<slug>.jpg`, geradas por `gerador/stories.py` (rode depois de cada lote novo ou imagem refeita).
+- A API não coloca figurinhas (link, enquete). Se o story falhar, o post do feed não é afetado. Para desligar, crie a variável `STORIES_PUBLICAR=0`.
+
 ## Estrutura
 - `posts/calendario.json`: lista de posts, cada um com `date`, `time`, `slug`, `images` e `caption`
 - `posts/*.jpg`: imagens 1080×1350
