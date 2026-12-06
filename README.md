@@ -12,6 +12,40 @@ O banco **Posts Enter Harvest**, na página "Calendário de Posts" do Notion, é
 - Lote novo: Actions → **Notion** → `sincronizar` envia os posts novos do `calendario.json`.
 - Secret: `NOTION_TOKEN`. O ID do banco fica em `notion.json`.
 
+## Formatos
+### 1. Tipo de post
+| Tipo | O que é | Slides |
+|---|---|---|
+| Carrossel editorial (`E`) | Uma ideia por slide, frase forte | 2 a 8 |
+| Carrossel de cards (`G`) | Capa, 3 a 5 cards numerados e uma chamada final | 5 a 7 |
+| Infográfico (`I`) | Imagem única, com 4 ou 5 blocos | 1 |
+
+### 2. Pautas
+| Formato | Exemplo | Tipo |
+|---|---|---|
+| Opinião / polêmica (12h) | "Diploma não vende. Postura vende." | E |
+| Passo a passo | "Como pedir aumento", "Como contratar em 2027" | E ou G |
+| Lista | "5 perguntas que destravam uma negociação" | G |
+| 5 mitos | Carreira, contratação, negociação | G |
+| Ranking | "Os 3 erros mais comuns" | G |
+| Checklist | Visita, entrevista, integração, fim de ano | I |
+| Comparação | RTV × ATV × interno, CLT × PJ | G |
+| Antes e depois | Contratar antes e depois da Enter Harvest | G |
+| Perguntas frequentes | Participantes, empresas, ser RTV | G |
+| Dados (sempre com fonte; média, não promessa) | Salários, custo do funcionário, contratações | I |
+| Quiz | "Objeção, pergunta, negociação ou rejeição?" | G |
+| Institucional | O que é, produtos, diferenciais, como funciona | G ou I |
+| Objeção na prática | "Está caro. E agora?" | E ou G |
+| Humor | "Passa lá na fazenda, é pertinho" | E (2 slides) |
+| Data especial | Natal, Ano-Novo | E |
+
+Grade diária: **9h** educativo · **12h** opinião · **18h** Enter Harvest, dados ou formatos novos.
+
+### 3. Estilos visuais
+- **Capa (rodízio fixo, um por post):** 1 Bilhete · 2 Faixa de dados · 3 Fita amarela · 4 Cinema · 5 Tela retrô · 6 Celular → volta ao 1. Os infográficos também seguem o rodízio. Código: `gerador/capas_rodizio.py`.
+- **Slides internos:** numerados, em verde escuro e amarelo, com destaques e círculos. O último slide fecha com uma foto. Código: `gerador/fotos_mes.py`.
+- **Guardados como modelo:** Editorial, Verde com brilho, Infográfico em blocos (`week1.py`), Pôster, Grade numerada e Perfil no celular (`estilos_foto.py`).
+
 ## Estrutura
 - `posts/calendario.json`: lista de posts, cada um com `date`, `time`, `slug`, `images` e `caption`
 - `posts/*.jpg`: imagens 1080×1350
