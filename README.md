@@ -4,6 +4,14 @@ Todo dia, às **9h, 12h e 18h** (Brasília), o GitHub Actions publica no @enterh
 
 Calendário atual: **06/12/2026 a 04/01/2027**, com 3 posts por dia (carrosséis e infográficos).
 
+## Notion (calendário visual)
+O banco **Posts Enter Harvest**, na página "Calendário de Posts" do Notion, é a fonte da verdade.
+- Visões: **Calendário** (3 posts por dia), **Posts com imagem** (capa, legenda, hashtags, status e data) e a tabela.
+- Edite a legenda, as hashtags ou a data no Notion: a mudança vale no próximo horário.
+- Só é publicado o que estiver com Status **Aprovado**. Depois de postar, o robô muda para **Publicado** e grava os IDs.
+- Lote novo: Actions → **Notion** → `sincronizar` envia os posts novos do `calendario.json`.
+- Secret: `NOTION_TOKEN`. O ID do banco fica em `notion.json`.
+
 ## Estrutura
 - `posts/calendario.json`: lista de posts, cada um com `date`, `time`, `slug`, `images` e `caption`
 - `posts/*.jpg`: imagens 1080×1350
