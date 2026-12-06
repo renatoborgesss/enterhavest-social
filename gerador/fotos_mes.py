@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 import render2
 from render2 import BASE, R4, LN, SYM, blk, VE, VM, VC, PC
 import estilos_foto as EF
+import capas_rodizio as CRZ
 from estilos_foto import foto, marca_foto, CIRC
 import week1
 from playwright.sync_api import sync_playwright
@@ -19,7 +20,7 @@ from PIL import Image
 Y, K, CR = "#E8B931", "#0E1A12", "#F2F0E6"
 
 POOL = {
-    "Negociação": ["aperto-maos", "dois-produtores-silo", "soja-lavoura", "homem-celular-campo", "aperto-maos-2", "caminhao-colheita"],
+    "Negociação": ["aperto-maos", "soja-lavoura", "homem-celular-campo", "aperto-maos-2", "caminhao-colheita"],
     "Soft skills": ["homem-celular-campo", "homem-drone", "soja-neblina", "dois-homens-campo", "gado-por-do-sol", "plantacao-por-do-sol"],
     "Prospecção": ["picape-terra", "trator-por-do-sol", "picape-poeira", "pulverizadores-aereo", "picape-verde", "colheitadeiras-duas"],
     "Carreira": ["homem-maquinas", "homem-drone", "tablet-curral", "drone-pulverizando", "trator-verde-amarelo", "celular-curral"],
@@ -56,19 +57,22 @@ def texto(n, total, t, label, fundo, tag):
     cls = "am" if fundo == "am" else ""
     bg = Y if fundo == "am" else VE
     return (f'<div class="s {cls}" style="background:{bg};padding:0"><div class="nb">{n:02d}</div><div class="pg">{tag.upper()}</div>'
-            f'<div class="tx fit">{t}</div>{f"<div class=lb>{label}</div>" if label else ""}<div class="rod">@enterharvest · {n}/{total}</div></div>')
+            f'<div class="tx fitp">{t}</div>{f"<div class=lb>{label}</div>" if label else ""}<div class="rod">@enterharvest · {n}/{total}</div></div>')
 
 def capa(ft, t, sub, tag, fim=False):
     return (f'<div class="s" style="{foto(ft)};padding:0">{marca_foto(ft)}'
             f'<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,18,.25) 0%,rgba(14,26,18,.35) 35%,rgba(14,26,18,.93) 100%)"></div>'
             f'<img src="data:image/png;base64,{SYM}" style="position:absolute;top:60px;right:64px;width:64px">'
             f'<div style="position:absolute;top:66px;left:64px;font:700 22px Inter;letter-spacing:3px;color:{Y};text-transform:uppercase">{tag}</div>'
-            f'<div class="pt fit" style="left:64px;right:64px;bottom:{190 if sub else 130}px;font-size:{96 if fim else 112}px">{t}</div>'
+            f'<div class="pt fitp" style="left:64px;right:64px;bottom:{190 if sub else 130}px;font-size:{96 if fim else 112}px">{t}</div>'
             + (f'<div style="position:absolute;left:64px;right:64px;bottom:96px;font:500 32px/1.35 Inter;color:{CR}">{sub}</div>' if sub else "")
             + f'<div style="position:absolute;left:64px;bottom:44px;font:600 20px Inter;color:rgba(242,240,230,.75)">@enterharvest{" · arraste →" if not fim and sub is not None else ""}</div></div>')
 
 class Ctx:
     tema = "Enter Harvest"
+    estilo = "bilhete"
+
+MAPA = {}
 
 def editorial(slides, tag, last_bl="@enterharvest"):
     tg = re.sub("<br>", " ", tag); n = len(slides); out = []
@@ -76,7 +80,7 @@ def editorial(slides, tag, last_bl="@enterharvest"):
     for i, (t, bl) in enumerate(slides):
         bl = re.sub("<br>", " ", bl or "")
         if i == 0:
-            out.append(capa(f1, lim(t), bl, tg))
+            out.append(CRZ.capa(Ctx.estilo, f1, lim(t), bl, tg))
         elif i == n - 1:
             out.append(capa(prox(Ctx.tema) if n > 2 else f1, lim(t), last_bl if last_bl != "@enterharvest" else "", tg, fim=True))
         else:
@@ -85,7 +89,7 @@ def editorial(slides, tag, last_bl="@enterharvest"):
 
 def glow(cover, sub, cards, cta, tag):
     n = len(cards) + 2
-    out = [capa(prox(Ctx.tema), cover, sub, tag)]
+    out = [CRZ.capa(Ctx.estilo, prox(Ctx.tema), lim(cover), sub, tag)]
     for k, (head, ic, t, b) in enumerate(cards, 2):
         if head.startswith(("“", '"')):  # quiz: a frase é o título
             head, t = t, head
@@ -94,13 +98,9 @@ def glow(cover, sub, cards, cta, tag):
     return out
 
 def info(title, sub, body, q, src):
-    ft = prox(Ctx.tema)
-    return (f'<div class="s fi" style="{foto(ft)}">{marca_foto(ft)}'
-            f'<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,18,.55) 0%,rgba(14,26,18,.88) 30%,rgba(14,26,18,.92) 100%)"></div>'
-            f'<div style="position:relative"><div class="top"><img class="lg" src="data:image/png;base64,{LN}"><span>Enter Harvest</span></div>'
-            f'<h1>{title}</h1><div class="sub">{sub}</div>{body}<div class="q">{q}</div><div class="src">{src}</div></div></div>')
+    return CRZ.infografico(Ctx.estilo, prox(Ctx.tema), title, sub, body, q, src)
 
-FIT = """() => { let n = 0; for (const e of document.querySelectorAll('.fit')) {
+FIT = """() => { let n = 0; for (const e of document.querySelectorAll('.fitp')) {
   const bad = () => { const r = e.getBoundingClientRect(); return r.top < 150 || r.bottom > 1240 || e.scrollWidth > e.clientWidth + 2; };
   while (bad() && n < 40) { e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) - 4) + 'px'; n++; } } return n; }"""
 
@@ -121,7 +121,7 @@ def posts_semana1():
         if not it:
             continue
         slug = re.search(r'"(\d\d-12_[^"]+)"', it).group(1)
-        Ctx.tema = TEMAS.get(slug, "Enter Harvest")
+        Ctx.tema = TEMAS.get(slug, "Enter Harvest"); Ctx.estilo = MAPA.get(slug, "bilhete")
         d, s, kind, slides, cap = eval(it, ns)
         out[s] = (kind, slides)
     return out
@@ -140,7 +140,7 @@ def posts_semana1b():
         if not it:
             continue
         slug = re.search(r'"(1\d-12_[^"]+)"', it).group(1)
-        Ctx.tema = TEMAS.get(slug, "Enter Harvest")
+        Ctx.tema = TEMAS.get(slug, "Enter Harvest"); Ctx.estilo = MAPA.get(slug, "bilhete")
         s, kind, slides, cap = eval(it, ns)
         out[s] = (kind, slides)
     return out
@@ -150,7 +150,7 @@ def posts_mes():
     mes.editorial, mes.glow, mes.info = editorial, glow, info
     out = {}
     for pil, slug, kind, data, cap in conteudo_mes.POSTS:
-        Ctx.tema = mes.NOME.get(pil, "Humor")
+        Ctx.tema = mes.NOME.get(pil, "Humor"); Ctx.estilo = MAPA.get(f"m-{slug}", "bilhete")
         k, slides = mes.build(pil, kind, data)
         out[f"m-{slug}"] = ({"ed": "ed", "glow": "glow", "info": "info"}[k], slides)
     return out
@@ -158,10 +158,15 @@ def posts_mes():
 if __name__ == "__main__":
     cal = json.loads((ROOT / "posts/calendario.json").read_text())
     publicados = {json.loads(f.read_text())["slug"] for f in (ROOT / "publicados").glob("*.json")}
+    # rodízio estável: conta a partir do 1º post da regra (06/12 9h), publicado ou não
+    pend = sorted((p for p in cal if (p["date"], p.get("time", "18:00")) >= ("2026-12-06", "09:00")), key=lambda p: (p["date"], p.get("time", "18:00")))
+    for i, p in enumerate(pend):
+        MAPA[p["slug"]] = CRZ.ESTILOS[i % len(CRZ.ESTILOS)]
+    (HERE / "rodizio.json").write_text(json.dumps(MAPA, ensure_ascii=False, indent=1))
     todos = {**posts_semana1(), **posts_semana1b(), **posts_mes()}
     dest = HERE / "refeitos"; dest.mkdir(exist_ok=True)
     for f in dest.glob("*"): f.unlink()
-    css = BASE + EF.CSS + R4 + week1.INFO_X + ".j{min-height:250px}.j .bs{font-size:28px}" + CSS_X
+    css = BASE + EF.CSS + CRZ.CSS + R4 + week1.INFO_X + ".j{min-height:250px}.j .bs{font-size:28px}" + CSS_X
     feitos = 0
     with sync_playwright() as pw:
         br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1080, "height": 1350})
@@ -172,7 +177,7 @@ if __name__ == "__main__":
             assert len(slides) == len(p["images"]), (p["slug"], len(slides), len(p["images"]))
             for h, nome in zip(slides, p["images"]):
                 pg.set_content(f"<html><head><meta charset=utf-8><style>{css}</style></head><body>{h}</body></html>")
-                pg.wait_for_timeout(100); pg.evaluate(FIT)
+                pg.wait_for_timeout(100); pg.evaluate(CRZ.SCALE); pg.evaluate(FIT); pg.evaluate(CRZ.FIT)
                 png = dest / "t.png"; pg.screenshot(path=str(png))
                 Image.open(png).convert("RGB").save(dest / nome, quality=88)
             feitos += 1
