@@ -39,6 +39,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          STORIES_PUBLICAR: ${{ vars.STORIES_PUBLICAR || '1' }}
           PUBLIC_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/posts
         run: |
           ARGS=""
