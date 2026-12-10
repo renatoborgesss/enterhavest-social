@@ -60,7 +60,7 @@ def publicar_facebook(urls, legenda):
     return r and r.get("id")
 
 
-def publicar_stories(story_url):
+def publicar_stories(story_url, so_ig=False):
     """Publica a versão story (1080x1920) no Instagram e na Página do Facebook. Falha aqui não afeta o feed."""
     if os.getenv("STORIES_PUBLICAR", "1") != "1" or not url_ok(story_url):
         print("Story: imagem não encontrada, pulando." if os.getenv("STORIES_PUBLICAR", "1") == "1" else "Story: desligado.")
@@ -74,12 +74,16 @@ def publicar_stories(story_url):
             if st.get("status_code") == "FINISHED":
                 break
             time.sleep(5)
-        pub = api_fb("POST", f"{ig}/media_publish", tok, creation_id=r["id"])
-        ig_id = pub and pub.get("id")
+        for tentativa in range(6):  # a Meta às vezes responde "mídia não está pronta" mesmo após FINISHED
+            pub = api_fb("POST", f"{ig}/media_publish", tok, creation_id=r["id"])
+            ig_id = pub and pub.get("id")
+            if ig_id:
+                break
+            time.sleep(15)
     fb_id = None
     contas = api_fb("GET", "me/accounts", tok, fields="id,access_token,instagram_business_account")
     pag = next((c for c in (contas or {}).get("data", []) if c.get("instagram_business_account", {}).get("id") == ig), None)
-    if pag:
+    if pag and not so_ig:
         foto = api_fb("POST", f"{pag['id']}/photos", pag["access_token"], url=story_url, published="false")
         if foto:
             st = api_fb("POST", f"{pag['id']}/photo_stories", pag["access_token"], photo_id=foto["id"])
@@ -128,7 +132,9 @@ def main():
     if a.story:
         base = os.environ["PUBLIC_BASE_URL"].rstrip("/")
         print(f"Story avulso: {a.story}")
-        ig, fb = publicar_stories(f"{base}/story_{a.story}.jpg")
+        slug, _, modo = a.story.partition(":")  # "slug:ig" publica só no Instagram
+        a.story = slug
+        ig, fb = publicar_stories(f"{base}/story_{slug}.jpg", so_ig=(modo == "ig"))
         sys.exit(0 if ig else 1)
 
     agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
