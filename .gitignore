@@ -3,3 +3,7 @@ gerador/mes/
 gerador/semana1*/
 __pycache__/
 gerador/refeitos/
+
+.claude/skills/design-taste-frontend/
+.claude/skills/ui-ux-pro-max/
+.claude/skills/impeccable/
