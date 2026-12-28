@@ -1,0 +1,28 @@
+{
+ "estilo": "placas",
+ "titulo": "O funil do RTV",
+ "sub": "Da lista ao pedido, uma placa de cada vez.",
+ "etapas": [
+  [
+   "Lista",
+   "Quem você quer atender"
+  ],
+  [
+   "Contato",
+   "Ligação, mensagem, indicação"
+  ],
+  [
+   "Visita",
+   "Conhecer a fazenda e o problema"
+  ],
+  [
+   "Proposta",
+   "Solução e condições na mesa"
+  ],
+  [
+   "Pedido",
+   "Fechamento e acompanhamento"
+  ]
+ ],
+ "nome": "exemplo-placas"
+}

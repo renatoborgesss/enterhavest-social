@@ -1,0 +1,29 @@
+{
+ "estilo": "recorte",
+ "recorte": "vaca-holandesa",
+ "recortes": [
+  "homem-celular"
+ ],
+ "titulo": "3 erros na primeira visita",
+ "destaque": "visita",
+ "tag": "Prospecção",
+ "itens": [
+  [
+   "Falar de preço cedo",
+   "Antes do diagnóstico, preço vira pedido de desconto.",
+   "Pergunte do talhão primeiro."
+  ],
+  [
+   "Chegar sem saber da fazenda",
+   "O produtor percebe em dois minutos.",
+   "Pesquise área, cultura e revenda."
+  ],
+  [
+   "Sair sem próximo passo",
+   "Visita sem combinado vira só conversa.",
+   "Marque a volta antes de sair."
+  ]
+ ],
+ "cta": "Salve e envie para alguém que vai começar no campo.",
+ "nome": "exemplo-recorte"
+}

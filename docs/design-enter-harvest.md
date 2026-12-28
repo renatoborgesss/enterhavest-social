@@ -4,14 +4,10 @@ Leia em todo pedido de design. As regras de texto, cor, logo e CTA estão na ski
 
 ## Situação (28/12/2026)
 - 10 modelos criados, 6 aprovados.
-- Os modelos **ainda não estão no gerador oficial** (`gerador/`) nem no rodízio de capas. São amostras em `aprovacao/estilos-2027/`.
-- O calendário e os estilos atuais não mudaram.
-
-### Próximos passos, nesta ordem
-1. Criar uma peça completa de cada modelo aprovado e mostrar ao responsável pela marca.
-2. Só com o ok dele, criar os modelos em `gerador/`, em **arquivos novos**, sem apagar os estilos atuais.
-3. Propor o texto para atualizar a skill da marca e o rodízio de capas.
-4. Replicar no `social-template`, sem conteúdo da Enter Harvest, como pede o `CLAUDE.md`.
+- Os 6 aprovados estão no gerador oficial em `gerador/estilos_2027.py` (branch `estilos-2027`, aguardando aprovação do PR).
+- Os estilos antigos (`capas_rodizio.py`) não mudaram.
+- **Rodízio:** os estilos novos ainda **não** entram no rodízio. A nova ordem só será ligada com o ok do responsável e vale a partir de 05/01/2027. Os posts já agendados mantêm o rodízio antigo.
+- Falta replicar no `social-template` depois da aprovação, como pede o `CLAUDE.md`.
 
 ## Aprovados
 | Nº | Nome | Tipo | Melhor uso | Cuidado |
@@ -87,6 +83,59 @@ Unbounded e Inter são o padrão. Exceções dos modelos aprovados:
 - Cada placa: número, nome e uma linha curta, com 32 px ou mais.
 - Rodapé verde escuro com logo e CTA.
 
+## Estilos 2027 no gerador
+Arquivo: `gerador/estilos_2027.py`. Tudo que muda de post para post é parâmetro. Nada de texto, foto ou número de slides fixo no código.
+
+### Regras comuns
+- **Títulos se ajustam sozinhos:** quebram em linhas equilibradas e escolhem o maior corpo que cabe na área. Não cortam nem passam da margem. Se ficarem pequenos demais, a conferência avisa.
+- **Destaque:** `*palavra*` no título fica em amarelo em fundo escuro e em verde em fundo claro.
+- **Palavra principal** (Recorte e Saca): o parâmetro `destaque`. Sem ele, vale o trecho marcado com `*...*` ou a última palavra, sem partir "Enter Harvest".
+- **Número de slides:** 1 capa + 1 slide por item de `itens` + 1 fecho, se houver `cta`. No máximo 10.
+- **Logo** sai sozinho pela regra da marca: colorido em fundo claro, negativo em verde escuro, branco em foto ou verde.
+- **Fontes** ficam em `gerador/assets/fonts`: Unbounded, Inter, Kalam e Big Shoulders.
+- **Conferência automática** a cada peça: margem de 40 px, texto de 28 px ou mais, texto que não coube, contraste (4,5 no texto normal, 3 no título grande) e imagem que não carregou.
+- **Checagem de texto:** acusa "comente", travessão, "agrônomo" ou "veterinário" e promessa de vaga ou salário.
+
+### Parâmetros dos carrosséis
+`estilo`, `titulo`, `itens`, `tag`, `sub`, `destaque`, `cta` e `fotos`.
+- `itens` é uma lista de `[título, texto]` ou de `[título, texto, o que fazer]`.
+- `fotos` é uma lista de nomes em `assets/fotos`, usada em ciclo.
+
+| Estilo | Nome no código | Quando usar | Parâmetros próprios |
+|---|---|---|---|
+| Foto limpa | `foto_limpa` | Opinião, institucional, quando há foto forte | `foco` ou `focos` (ponto da foto que fica à vista, de 0 a 1). `area`: `"baixo"` (padrão) ou `"topo"`, para pôr o título na área calma da foto. A faixa atrás do texto escurece só o necessário para o contraste. No interno, o topo pega a cor da própria foto. |
+| Recorte | `recorte` | Listas, pecuária, humor | `recorte` é o PNG da capa em `gerador/assets/recortes/`. `recortes` são os PNGs dos internos, em ciclo; sem eles, o interno fica só com texto. Outros: `recorte_w`, `recorte_x`, `recortes_w`, `numero` (número do brinco; padrão: o número do título) e `brinco_xy`. Recorte cortado na borda da foto sangra para fora da página sozinho. |
+| Talão de pedido | `talao` | Negociação, checklist, passo a passo | `rotulo` (padrão: "Pedido"). `colunas`: cabeçalho da tabela. `rotulos`: nomes dos campos do interno. `preenchidos`: quantas linhas já têm visto. `rodape`. Com "5 sinais" e 3 itens, a tabela tem 5 linhas e 3 preenchidas. |
+| Saca | `saca` | Polêmica, datas, campanhas. Use pouco. | `destaque` (vai na faixa verde). `chamada`: texto à direita do logo; o padrão é "Conteúdo: <tag>". Título que começa com número vira "5 SINAIS" grande, com o resto menor. |
+
+### Parâmetros dos infográficos
+| Estilo | Nome no código | Quando usar | Parâmetros |
+|---|---|---|---|
+| Silos | `silos` | Comparar números com fonte | `titulo`, `itens` (`[rótulo, valor]`, de 2 a 7), `fonte` (obrigatória), `sub`, `cta`, `destaque` (rótulo em amarelo; padrão: o maior) e `fundo` (`"escuro"` ou `"claro"`). A altura do corpo segue o valor, com base no zero. Os itens saem em ordem do maior para o menor. |
+| Placas de campo | `placas` | Funil, etapas, processo | `titulo`, `etapas` (`[nome, linha curta]`, de 3 a 5), `ft` (foto de lavoura com céu), `foco`, `sub` e `cta`. As placas crescem para a frente e a última é amarela. A cor do título segue a claridade do céu. |
+
+### Comandos
+```bash
+# um post a partir de um JSON (exemplos prontos em gerador/exemplos_2027/)
+python3 gerador/estilos_2027.py gerador/exemplos_2027/talao.json saida/
+
+# peças de teste de todos os estilos + folha de conferência
+python3 gerador/testes_2027.py      # saída em gerador/testes_2027/
+```
+Exemplo de JSON (Talão):
+```json
+{"estilo": "talao", "nome": "erros-visita", "titulo": "3 erros na primeira visita", "tag": "Prospecção",
+ "rotulos": ["Erro", "O que acontece", "O que fazer"],
+ "itens": [["Falar de preço cedo", "Antes do diagnóstico, preço vira pedido de desconto.", "Pergunte do talhão primeiro."]],
+ "cta": "Salve e envie para alguém que vai começar no campo."}
+```
+No código Python: `E27.carrossel("saca", titulo=..., itens=[...], cta=...)`, `E27.silos(...)`, `E27.placas(...)` e `E27.renderizar(slides, pasta, nome)`.
+
+### No calendário (`fotos_mes.py`)
+- `RODIZIO_2027` guarda a data de início e a ordem do rodízio novo. Hoje a ordem está vazia, então o rodízio continua o antigo.
+- Com a ordem preenchida, os posts de texto e de cards usam os estilos de carrossel. Os infográficos usam Silos ou Placas e pulam os estilos que não servem para o tipo do post.
+- Os infográficos do conteúdo atual são blocos de texto, então viram Placas (até 5). Silos só com valores numéricos.
+
 ## Onde está cada coisa
 | Caminho | O que é |
 |---|---|
@@ -95,6 +144,10 @@ Unbounded e Inter são o padrão. Exceções dos modelos aprovados:
 | `aprovacao/estilos-2027/png/` | As 17 peças em 1080x1350 |
 | `aprovacao/estilos-2027/fonte/modelos.py` | Desenho e texto de todos os modelos |
 | `aprovacao/estilos-2027/fonte/render.js` | Transforma o HTML em PNG e avisa de texto cortado ou pequeno |
+| `gerador/estilos_2027.py` | Os 6 estilos aprovados no gerador oficial |
+| `gerador/exemplos_2027/` | Um JSON de exemplo por estilo |
+| `gerador/testes_2027.py` | Gera as peças de teste e a folha de conferência |
+| `gerador/assets/recortes/` | Recortes (PNG transparente) para o estilo Recorte |
 | `scripts/recortar_foto.py` | Recorta o assunto de uma foto |
 | `scripts/instalar-skills.sh` | Instala as skills de design |
 
