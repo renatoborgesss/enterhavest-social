@@ -12,6 +12,7 @@ import render2
 from render2 import BASE, R4, LN, SYM, blk, VE, VM, VC, PC
 import estilos_foto as EF
 import capas_rodizio as CRZ
+import estilos_2027 as E27
 from estilos_foto import foto, marca_foto, CIRC
 import week1
 from playwright.sync_api import sync_playwright
@@ -69,6 +70,32 @@ def capa(ft, t, sub, tag, fim=False):
             + (f'<div style="position:absolute;left:64px;right:64px;bottom:96px;font:500 32px/1.35 Inter;color:{CR}">{sub}</div>' if sub else "")
             + f'<div style="position:absolute;left:64px;bottom:44px;font:600 20px Inter;color:rgba(242,240,230,.75)">@enterharvest{" · arraste →" if not fim and sub is not None else ""}</div></div>')
 
+def texto_simples(t):
+    """HTML do conteúdo antigo para o texto dos estilos 2027: destaque vira *palavra*, o resto sai."""
+    t = re.sub(r"<span class=(?:a|y|hl)>(.*?)</span>", r"*\1*", t or "")
+    t = re.sub(r"<br\s*/?>", " ", t)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", t)).strip()
+
+# Rodízio dos estilos 2027. Só vale para posts a partir de `inicio`; os já agendados mantêm o rodízio antigo.
+# Fica desligado (ordem vazia) até a aprovação da nova ordem.
+RODIZIO_2027 = {"inicio": ("2027-01-05", "09:00"), "ordem": []}
+
+
+def estilo_do_post(i_antigo, i_novo, data_hora, kind):
+    """Estilo de capa de um post. Antes de `inicio`: rodízio antigo de 6. Depois: a nova ordem, pulando o
+    estilo que não serve para o tipo do post (infográfico só usa estilo de infográfico e vice-versa)."""
+    ordem = RODIZIO_2027["ordem"]
+    if not ordem or data_hora < RODIZIO_2027["inicio"]:
+        return CRZ.ESTILOS[i_antigo % len(CRZ.ESTILOS)]
+    for k in range(len(ordem)):
+        e = ordem[(i_novo + k) % len(ordem)]
+        e_info = e in E27.INFOGRAFICO or e in CRZ.ESTILOS
+        e_car = e in E27.CARROSSEL or e in CRZ.ESTILOS
+        if (kind == "info" and e_info) or (kind != "info" and e_car):
+            return e
+    return ordem[i_novo % len(ordem)]
+
+
 class Ctx:
     tema = "Enter Harvest"
     estilo = "bilhete"
@@ -77,6 +104,10 @@ MAPA = {}
 
 def editorial(slides, tag, last_bl="@enterharvest"):
     tg = re.sub("<br>", " ", tag); n = len(slides); out = []
+    if Ctx.estilo in E27.CARROSSEL:
+        fotos = [prox(Ctx.tema) for _ in range(n)]
+        return E27.carrossel(Ctx.estilo, titulo=texto_simples(slides[0][0]), sub=texto_simples(slides[0][1]), tag=tg, fotos=fotos,
+                             itens=[(texto_simples(t), texto_simples(bl)) for t, bl in slides[1:-1]], cta=texto_simples(slides[-1][0]))
     f1 = prox(Ctx.tema)
     for i, (t, bl) in enumerate(slides):
         bl = re.sub("<br>", " ", bl or "")
@@ -90,6 +121,14 @@ def editorial(slides, tag, last_bl="@enterharvest"):
 
 def glow(cover, sub, cards, cta, tag):
     n = len(cards) + 2
+    if Ctx.estilo in E27.CARROSSEL:
+        itens = []
+        for head, ic, t, b in cards:
+            if head.startswith(("“", '"')):
+                head, t = t, head
+            itens.append((texto_simples(t), texto_simples(b)))
+        return E27.carrossel(Ctx.estilo, titulo=texto_simples(cover), sub=texto_simples(sub), tag=tag, itens=itens,
+                             cta=texto_simples(cta), fotos=[prox(Ctx.tema) for _ in range(n)])
     out = [CRZ.capa(Ctx.estilo, prox(Ctx.tema), lim(cover), sub, tag)]
     for k, (head, ic, t, b) in enumerate(cards, 2):
         if head.startswith(("“", '"')):  # quiz: a frase é o título
@@ -97,6 +136,13 @@ def glow(cover, sub, cards, cta, tag):
         out.append(texto(k, n, t, f"<b style='color:{Y if k % 3 != 1 else K}'>{head}</b><br>{b}", "am" if k % 3 == 1 else "ve", tag))
     out.append(capa(prox(Ctx.tema), cta, "", tag, fim=True))
     return out
+
+def info_2027(title, sub, blocks, q, extra=()):
+    """Infográfico com estilo 2027: os blocos viram as placas (até 5). Silos só com números (itens com valor)."""
+    etapas = [(texto_simples(t), texto_simples(s)) for t, s in list(blocks) + list(extra)][:5]
+    return E27.placas(titulo=texto_simples(title), sub=texto_simples(sub), etapas=etapas, ft=prox(Ctx.tema),
+                      cta=texto_simples(q) if len(texto_simples(q)) < 40 else "Salve para consultar depois.")
+
 
 def info(title, sub, body, q, src):
     return CRZ.infografico(Ctx.estilo, prox(Ctx.tema), title, sub, body, q, src)
@@ -152,7 +198,10 @@ def posts_mes():
     out = {}
     for pil, slug, kind, data, cap in conteudo_mes.POSTS:
         Ctx.tema = mes.NOME.get(pil, "Humor"); Ctx.estilo = MAPA.get(f"m-{slug}", "bilhete")
-        k, slides = mes.build(pil, kind, data)
+        if kind == "I" and Ctx.estilo in E27.INFOGRAFICO:
+            k, slides = "info", info_2027(*data[:4], extra=data[4:])
+        else:
+            k, slides = mes.build(pil, kind, data)
         out[f"m-{slug}"] = ({"ed": "ed", "glow": "glow", "info": "info"}[k], slides)
     return out
 
@@ -162,7 +211,10 @@ def posts_v2():
     out = {}
     for pil, slug, kind, data, cap in conteudo_v2.POSTS:
         Ctx.tema = mes.NOME.get(pil, "Humor"); Ctx.estilo = MAPA.get(f"m2-{slug}", "bilhete")
-        k, slides = mes.build(pil, kind, data)
+        if kind == "I" and Ctx.estilo in E27.INFOGRAFICO:
+            k, slides = "info", info_2027(*data[:4], extra=data[4:])
+        else:
+            k, slides = mes.build(pil, kind, data)
         out[f"m2-{slug}"] = (k, slides)
     return out
 
@@ -171,8 +223,14 @@ if __name__ == "__main__":
     publicados = {json.loads(f.read_text())["slug"] for f in (ROOT / "publicados").glob("*.json")}
     # rodízio estável: conta a partir do 1º post da regra (06/12 9h), publicado ou não
     pend = sorted((p for p in cal if (p["date"], p.get("time", "18:00")) >= ("2026-12-06", "09:00")), key=lambda p: (p["date"], p.get("time", "18:00")))
+    import conteudo_mes, conteudo_v2
+    TIPO = {f"m-{x[1]}": x[2] for x in conteudo_mes.POSTS} | {f"m2-{x[1]}": x[2] for x in conteudo_v2.POSTS}
+    i_novo = 0
     for i, p in enumerate(pend):
-        MAPA[p["slug"]] = CRZ.ESTILOS[i % len(CRZ.ESTILOS)]
+        quando = (p["date"], p.get("time", "18:00"))
+        MAPA[p["slug"]] = estilo_do_post(i, i_novo, quando, "info" if TIPO.get(p["slug"]) == "I" else "car")
+        if RODIZIO_2027["ordem"] and quando >= RODIZIO_2027["inicio"]:
+            i_novo = (RODIZIO_2027["ordem"].index(MAPA[p["slug"]]) + 1) if MAPA[p["slug"]] in RODIZIO_2027["ordem"] else i_novo + 1
     (HERE / "rodizio.json").write_text(json.dumps(MAPA, ensure_ascii=False, indent=1))
     todos = {**posts_semana1(), **posts_semana1b(), **posts_mes(), **posts_v2()}
     dest = HERE / "refeitos"; dest.mkdir(exist_ok=True)
@@ -186,6 +244,13 @@ if __name__ == "__main__":
                 continue
             kind, slides = todos[p["slug"]]
             assert len(slides) == len(p["images"]), (p["slug"], len(slides), len(p["images"]))
+            if MAPA.get(p["slug"]) in E27.ESTILOS:  # estilos 2027 têm fontes e ajuste de texto próprios
+                rel = E27.renderizar(slides, dest, "_e27", jpg=True)
+                for (arq, erros), nome in zip(sorted(rel.items()), p["images"]):
+                    (dest / arq).with_suffix(".jpg").rename(dest / nome); (dest / arq).unlink()
+                    if erros: print("AVISO", nome, erros)
+                feitos += 1
+                continue
             for h, nome in zip(slides, p["images"]):
                 pg.set_content(f"<html><head><meta charset=utf-8><style>{css}</style></head><body>{h}</body></html>")
                 pg.wait_for_timeout(100); pg.evaluate(CRZ.SCALE); pg.evaluate(FIT); pg.evaluate(CRZ.FIT)

@@ -1,0 +1,163 @@
+[
+ {
+  "nome": "j1-safra-credito",
+  "estilo": "silos",
+  "titulo": "Safra recorde. *Crédito 17% menor.*",
+  "sub": "Crédito rural da agricultura empresarial, de julho a novembro (sem Pronaf)",
+  "itens": [
+   [
+    "Safra 2025/26",
+    220.2
+   ],
+   [
+    "Safra 2026/27",
+    182.2
+   ]
+  ],
+  "prefixo": "R$ ",
+  "sufixo": " bi",
+  "destaque": "Safra 2026/27",
+  "fonte": "MAPA e Banco Central (dez/2026); soja: Conab, 3º levantamento 2026/27",
+  "cta": "Salve e envie para quem vende insumos."
+ },
+ {
+  "nome": "j2-primeiro-mes",
+  "estilo": "talao",
+  "titulo": "5 coisas que ninguém te conta no 1º mês de vendedor",
+  "tag": "Carreira",
+  "colunas": [
+   "Nº",
+   "O que ninguém conta",
+   "Viu?"
+  ],
+  "rotulos": [
+   "O que ninguém conta",
+   "Por quê",
+   "O que fazer"
+  ],
+  "itens": [
+   [
+    "talvez você venda pouco",
+    "O primeiro mês é para conhecer cliente, produto e rota. Pedido grande agora é exceção.",
+    "Meça o que você aprendeu, não só o que vendeu."
+   ],
+   [
+    "o portfólio é maior do que parece",
+    "Cada produto tem dose, época e cliente certo. Ninguém decora isso em uma semana.",
+    "Escolha 5 produtos e domine esses primeiro."
+   ],
+   [
+    "o balcão sabe mais que o manual",
+    "Quem atende na revenda conhece cada cliente pelo nome e pelo histórico de compra.",
+    "Passe um dia no balcão só ouvindo."
+   ],
+   [
+    "a carteira vem sem a confiança",
+    "Você herda nomes e telefones. A confiança do produtor não vem junto.",
+    "Visite antes de oferecer qualquer coisa."
+   ],
+   [
+    "quem não anota, esquece",
+    "Em 30 dias você conhece dezenas de pessoas e fazendas. Sem anotar, mistura tudo.",
+    "Registre cada visita no mesmo dia."
+   ]
+  ],
+  "cta": "Salve e envie para quem começa em janeiro."
+ },
+ {
+  "nome": "j3-sem-dinheiro",
+  "estilo": "saca",
+  "titulo": "“Tô sem dinheiro esse ano” não é um não.",
+  "destaque": "não.",
+  "tag": "Negociação",
+  "itens": [
+   [
+    "Pergunte o que mudou",
+    "Pode ser crédito, preço do grão ou outra dívida. Sem saber o motivo, você chuta.",
+    "Pergunte: o que mudou em relação à safra passada?"
+   ],
+   [
+    "Separe o essencial do adiável",
+    "Nem tudo precisa entrar agora. Mostre o que dá retorno nesta safra e o que pode esperar.",
+    "Monte a proposta em duas partes."
+   ],
+   [
+    "Fale em resultado por hectare",
+    "O valor da nota assusta. O custo por hectare, e o que ele protege, faz sentido.",
+    "Leve a conta pronta para o talhão dele."
+   ],
+   [
+    "Volte na hora certa",
+    "Quem some depois do não perde a próxima janela. Quem volta com informação útil fica na lembrança.",
+    "Combine a data do próximo contato antes de sair."
+   ]
+  ],
+  "cta": "Salve para a próxima visita."
+ },
+ {
+  "nome": "j4-entrevista",
+  "estilo": "foto_limpa",
+  "titulo": "“Quanto você quer ganhar?” Como responder sem se queimar",
+  "tag": "Carreira",
+  "fotos": [
+   "aperto-maos",
+   "homem-celular-campo",
+   "dois-homens-campo",
+   "homem-maquinas",
+   "picape-terra",
+   "aperto-maos-2"
+  ],
+  "itens": [
+   [
+    "Pesquise antes",
+    "Veja quanto o cargo costuma pagar na região e no tipo de empresa. Chegar sem referência é chutar.",
+    "Use pesquisas de mercado e converse com quem já está na área."
+   ],
+   [
+    "Responda com uma faixa",
+    "Um valor único fecha a conversa. Uma faixa deixa espaço para negociar.",
+    "Diga: “pelo que pesquisei, entre X e Y, dependendo do pacote”."
+   ],
+   [
+    "Pergunte pelo pacote",
+    "No comercial do agro, a remuneração pode ter variável, carro, combustível e ajuda de custo.",
+    "Pergunte como funciona a remuneração completa."
+   ],
+   [
+    "Não fuja da pergunta",
+    "Responder “tanto faz” passa insegurança. Quem contrata quer ver que você sabe o seu valor.",
+    "Treine a resposta em voz alta antes."
+   ]
+  ],
+  "cta": "Envie para alguém que tem entrevista marcada."
+ },
+ {
+  "nome": "j5-show-rural",
+  "estilo": "placas",
+  "titulo": "Como sair do Show Rural com a agenda cheia",
+  "sub": "De 1º a 5 de fevereiro, em Cascavel (PR).",
+  "etapas": [
+   [
+    "Antes",
+    "Liste quem você quer encontrar"
+   ],
+   [
+    "Na chegada",
+    "Marque os estandes certos"
+   ],
+   [
+    "Na conversa",
+    "Pergunte da safra, não só do produto"
+   ],
+   [
+    "No fim do dia",
+    "Anote o próximo passo de cada um"
+   ],
+   [
+    "Na volta",
+    "Ligue na mesma semana"
+   ]
+  ],
+  "cta": "Vai para a feira? Salve."
+ }
+]

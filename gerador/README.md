@@ -12,6 +12,10 @@ Monta as imagens (1080×1350) a partir de HTML e CSS, com Playwright.
 | Grade numerada com foto | `estilos_foto.py` | `grade()` |
 | Cinematográfico | `estilos_foto.py` | `cinema()` |
 | Perfil no celular | `estilos_foto.py` | `perfil()` |
+| Foto limpa, Recorte, Talão, Saca (2027) | `estilos_2027.py` | `carrossel()` |
+| Silos, Placas de campo (2027) | `estilos_2027.py` | `silos()`, `placas()` |
+
+Detalhes dos estilos 2027 (parâmetros, quando usar, comandos): `docs/design-enter-harvest.md`.
 
 Nos textos, `*palavra*` destaca a palavra em amarelo e `_palavra_` desenha um círculo em volta dela.
 

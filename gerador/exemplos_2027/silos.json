@@ -1,0 +1,38 @@
+{
+ "estilo": "silos",
+ "titulo": "Onde o agro mais contrata no comercial",
+ "sub": "Admissões em funções comerciais do agro, em 2025",
+ "itens": [
+  [
+   "SP",
+   2886
+  ],
+  [
+   "MG",
+   2427
+  ],
+  [
+   "PR",
+   2158
+  ],
+  [
+   "MT",
+   1712
+  ],
+  [
+   "RS",
+   1640
+  ],
+  [
+   "GO",
+   1145
+  ],
+  [
+   "MS",
+   628
+  ]
+ ],
+ "fonte": "Novo CAGED, 2025 (só CLT)",
+ "cta": "Salve e envie para quem quer entrar no comercial.",
+ "nome": "exemplo-silos"
+}
