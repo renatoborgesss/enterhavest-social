@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       acao:
-        description: "criar (1ª vez), sincronizar, capas ou reconciliar"
+        description: "criar (1ª vez), sincronizar, capas, reconciliar ou datas (só muda datas e cria os novos)"
         required: true
         default: sincronizar
       pagina:

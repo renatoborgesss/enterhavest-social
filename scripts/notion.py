@@ -221,5 +221,23 @@ def reconciliar():
     sincronizar()
 
 
+def datas():
+    """Só atualiza a data dos posts não publicados para a do calendario.json (não mexe em legenda nem capa,
+    para não apagar edições feitas no Notion) e cria as páginas dos posts novos."""
+    cal = {p["slug"]: p for p in json.loads((ROOT / "posts/calendario.json").read_text())}
+    mud = 0
+    for pg in paginas():
+        slug = ler_txt(pg["properties"]["Slug"])
+        status = (pg["properties"]["Status"].get("select") or {}).get("name")
+        if slug not in cal or status == "Publicado":
+            continue
+        post = cal[slug]; nova = f"{post['date']}T{post.get('time', '18:00')}:00.000{TZ}"
+        atual = ((pg["properties"]["Data"].get("date") or {}).get("start") or "")
+        if atual[:16] != nova[:16]:
+            req("PATCH", f"pages/{pg['id']}", {"properties": {"Data": {"date": {"start": nova}}}}); mud += 1
+    print(f"{mud} data(s) atualizada(s).")
+    sincronizar()
+
+
 if __name__ == "__main__":
-    {"criar": criar, "sincronizar": sincronizar, "capas": capas, "reconciliar": reconciliar}[sys.argv[1]]()
+    {"criar": criar, "sincronizar": sincronizar, "capas": capas, "reconciliar": reconciliar, "datas": datas}[sys.argv[1]]()
