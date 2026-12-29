@@ -250,13 +250,13 @@ def _fl_capa(ft, titulo, sub="", foco=(.5, .5), area="baixo", fim=False, **_):
 def _fl_interno(n, total, titulo, texto, ft, foco=(.5, .5), **_):
     """Topo liso na cor da própria foto, com o texto; a foto continua embaixo, sem filtro."""
     cor = cor_topo(ft, foco)
-    corpo = f'<div class=p style="left:0;top:470px;width:1080px;height:880px;{foto_css(ft, foco)}"></div>'
+    corpo = f'<div class=p style="left:0;top:540px;width:1080px;height:810px;{foto_css(ft, foco)}"></div>'
     return (f'<div class=s style="background:{cor}">{corpo}'
-            f'<div class=p style="left:0;top:470px;width:1080px;height:200px;background:linear-gradient({cor},{cor}00)"></div>'
+            f'<div class=p style="left:0;top:540px;width:1080px;height:200px;background:linear-gradient({cor},{cor}00)"></div>'
             + logo("foto", 72, 72, 300)
             + enc(72, 150, 936, 120, f"{n}. {titulo}", css=f"font-weight:700;color:{W}", maxpx=80, minpx=46, linhas=2, lh=1.1)
-            + cx(72, 286, 900, 200, texto, f"font-size:40px;line-height:1.35;color:{W}", 34)
-            + f'<div class=p style="right:72px;top:84px;font:600 28px I;color:{W};opacity:.85">{n}/{total}</div></div>')
+            + cx(72, 286, 900, 270, texto, f"font-size:40px;line-height:1.35;color:{W}", 34)
+            + f'<div class=p style="right:72px;top:84px;font:600 28px I;color:{W};opacity:.85">{n + 1}/{total}</div></div>')
 
 
 # ================================================================== 2. RECORTE
@@ -321,7 +321,7 @@ def _rc_interno(n, total, titulo, texto, ft=None, recorte=None, recorte_w=560, *
     else:
         h += _brinco(150, 660, 1.05, n, -6)
         h += cx(56, 800, 968, 440, texto, f"font-size:48px;line-height:1.32;color:{VE}", 38)
-    return f'<div class="s claro" style="background:{CR}">{h}{logo("claro", 56, 56, 84, simbolo=True)}<div class=p style="right:56px;top:66px;font:600 28px I;color:{VM}">{n}/{total}</div></div>'
+    return f'<div class="s claro" style="background:{CR}">{h}{logo("claro", 56, 56, 84, simbolo=True)}<div class=p style="right:56px;top:66px;font:600 28px I;color:{VM}">{n + 1}/{total}</div></div>'
 
 
 # ================================================================== 3. TALÃO DE PEDIDO
@@ -442,7 +442,8 @@ def _br(v):
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def silos(titulo, itens, fonte, sub="", cta="Salve e envie para alguém.", destaque=None, fundo="escuro", formato=_br, ordenar=True, **_):
+def silos(titulo, itens, fonte, sub="", cta="Salve e envie para alguém.", destaque=None, fundo="escuro", formato=_br, ordenar=True,
+          prefixo="", sufixo="", **_):
     """Cada silo é um item. A altura do corpo é proporcional ao valor (base no zero); o telhado tem tamanho fixo.
     destaque: rótulo do item em amarelo (padrão: o maior). Até 7 itens. fonte é obrigatória."""
     if not fonte:
@@ -466,13 +467,13 @@ def silos(titulo, itens, fonte, sub="", cta="Salve e envie para alguém.", desta
         c = Y if r == destaque else corpo
         g += f'<path d="M{x:.0f},{y:.0f} L{x + lw / 2:.0f},{y - 34:.0f} L{x + lw:.0f},{y:.0f}Z" fill="{telhado}"/><rect x={x:.0f} y={y:.0f} width={lw:.0f} height={h:.0f} fill="{c}"/>'
         g += "".join(f'<rect x={x:.0f} y={yy} width={lw:.0f} height=4 fill="{K}" fill-opacity=.2 />' for yy in range(int(base - 26), int(y) + 6, -26))
-        rot += enc(64 + i * slot + 4, y - 96, slot - 8, 46, formato(v), cls="", css=f"font-family:I;font-weight:700;color:{txt};text-align:center", maxpx=40, minpx=28, linhas=1)
+        rot += enc(64 + i * slot + 4, y - 96, slot - 8, 46, f"{prefixo}{formato(v)}{sufixo}", cls="", css=f"font-family:I;font-weight:700;color:{txt};text-align:center", maxpx=40, minpx=28, linhas=1)
         rot += enc(64 + i * slot + 4, base + 24, slot - 8, 52, str(r), css=f"font-weight:700;color:{CR};text-align:center", maxpx=38, minpx=28, linhas=1)
     h = (f'<div class="s{"" if escuro else " claro"}" style="background:{bg}"><svg width=1080 height=1350>{g}</svg>{rot}' + logo("escuro" if escuro else "claro", 64, 64)
          + enc(64, 146, 952, 190 if sub else 300, titulo, css=f"font-weight:700;color:{txt}", maxpx=70, minpx=44, linhas=4, lh=1.1)
          + (cx(64, 350, 700, 100, esc(sub), f"font-size:36px;line-height:1.3;color:{txt}", 28) if sub else "")
-         + cx(64, 1218, 952, 48, esc(cta), f"font-size:34px;font-weight:700;color:{CR}", 28)
-         + cx(64, 1274, 952, 40, f"Fonte: {esc(fonte)}. @enterharvest", f"font-size:28px;color:{CR}", 28) + "</div>")
+         + cx(64, 1212, 952, 46, esc(cta), f"font-size:34px;font-weight:700;color:{CR}", 28)
+         + cx(64, 1258, 952, 72, f"Fonte: {esc(fonte)}.", f"font-size:28px;line-height:1.25;color:{CR}", 28) + "</div>")
     return [h]
 
 
@@ -486,7 +487,9 @@ def _layout_placas(k, textos=None):
         t = i / (k - 1); w = 952 if i == k - 1 else 560 + 300 * t; fs, fl = 38 + 42 * t, 32 + 8 * t
         n = math.ceil(len(textos[i]) * fl * .53 / (w * .88)) if textos else 1
         alts.append(max(124 + 80 * t, fs * 1.25 + n * fl * 1.18 + 40))
-    gap = max(6, (chao - topo - sum(alts)) / (k - 1))
+    if sum(alts) + 14 * (k - 1) > chao - topo:  # texto longo: as placas encolhem por igual para caber
+        f = (chao - topo - 14 * (k - 1)) / sum(alts); alts = [a * f for a in alts]
+    gap = (chao - topo - sum(alts)) / (k - 1)
     out, y = [], topo
     for i, hh in enumerate(alts):
         t = i / (k - 1); ult = i == k - 1
@@ -566,7 +569,7 @@ def carrossel(estilo, titulo, itens, fotos=None, tag="", sub="", destaque=None, 
             kw["recorte_w"] = op["recortes_w"]
         if acao and estilo != "talao":
             x = f"{x}<b style='display:block;margin-top:22px'>{acao}</b>"
-        out.append(_INT[estilo](k + 1, total, t, x, f(k), foco=fo(k), recorte=rc(k - 1), acao=acao, **kw))
+        out.append(_INT[estilo](k, total, t, x, f(k), foco=fo(k), recorte=rc(k - 1), acao=acao, **kw))
     if cta:
         out.append(_fecho(estilo, cta, f(len(itens) + 1), fo(len(itens) + 1), tag, op))
     return out
